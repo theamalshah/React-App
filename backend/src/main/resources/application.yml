@@ -1,0 +1,32 @@
+# Default MongoDB URI for Docker (host "mongo" resolves in docker-compose).
+# For local dev: use profile "local" or set SPRING_DATA_MONGODB_URI=mongodb://localhost:27017/productsdb
+spring:
+  application:
+    name: products-backend
+  data:
+    mongodb:
+      uri: mongodb://mongo:27017/productsdb
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+    prometheus:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# JWT (use env APP_JWT_SECRET in production; must be 32+ chars for HS256)
+app:
+  jwt:
+    secret: products-poc-default-secret-key-min-256-bits-for-hs256
+    expiration-ms: 86400000
