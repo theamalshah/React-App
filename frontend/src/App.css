@@ -189,6 +189,20 @@
   margin: 0;
 }
 
+/* Auth checking (before we know if user is logged in) */
+.auth-loading {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.auth-loading p {
+  margin: 0;
+  color: #6c757d;
+}
+
 /* Auth (login/signup) */
 .auth-page {
   min-height: 100vh;

@@ -10,19 +10,48 @@ interface AuthContextValue {
   signup: (username: string, password: string, email?: string) => Promise<void>;
   logout: () => void;
   isAuthenticated: boolean;
+  authChecked: boolean;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem(TOKEN_KEY));
-  const [username, setUsername] = useState<string | null>(() => localStorage.getItem(USER_KEY));
+  const [token, setToken] = useState<string | null>(null);
+  const [username, setUsername] = useState<string | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
   const logout = useCallback(() => {
     setToken(null);
     setUsername(null);
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+  }, []);
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem(TOKEN_KEY);
+    const storedUser = localStorage.getItem(USER_KEY);
+    if (!storedToken) {
+      setAuthChecked(true);
+      return;
+    }
+    const API_BASE = import.meta.env.VITE_API_URL ?? '';
+    fetch(`${API_BASE}/api/products`, {
+      headers: { Authorization: `Bearer ${storedToken}` },
+    })
+      .then((res) => {
+        if (res.ok) {
+          setToken(storedToken);
+          setUsername(storedUser);
+        } else {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+        }
+      })
+      .catch(() => {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      })
+      .finally(() => setAuthChecked(true));
   }, []);
 
   useEffect(() => {
@@ -75,6 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         signup,
         logout,
         isAuthenticated: !!token,
+        authChecked,
       }}
     >
       {children}

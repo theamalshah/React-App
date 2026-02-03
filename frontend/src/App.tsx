@@ -6,7 +6,7 @@ import { useAuth } from './context/AuthContext';
 import './App.css';
 
 function AppContent() {
-  const { isAuthenticated, username, logout } = useAuth();
+  const { isAuthenticated, username, logout, authChecked } = useAuth();
   const [authView, setAuthView] = useState<'login' | 'signup'>(() =>
     typeof window !== 'undefined' && window.location.hash === '#signup' ? 'signup' : 'login'
   );
@@ -18,6 +18,14 @@ function AppContent() {
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  if (!authChecked) {
+    return (
+      <div className="auth-loading">
+        <p>Checking authentication…</p>
+      </div>
+    );
+  }
 
   if (isAuthenticated) {
     return (
