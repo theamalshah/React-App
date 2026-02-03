@@ -32,3 +32,6 @@ pnpm-debug.log*
 
 # Docker (optional local overrides)
 docker-compose.override.yml
+
+# Extra/duplicate folders (e.g. from GitHub Desktop)
+React-App/
